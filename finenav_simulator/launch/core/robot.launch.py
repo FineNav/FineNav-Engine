@@ -22,11 +22,10 @@ from sdf_launch_utils import (
 def _launch_setup(context):
     pkg = get_package_share_directory("finenav_simulator")
 
-    sdf_xmacro_path = os.path.join(pkg, "resource", "robot", "model.sdf.xacro")
-    lidar_support_mesh_uri = f"file://{os.path.join(pkg, 'resource', 'robot', 'meshes', 'lidar_support_tri_prism.obj')}"
-    bridge_config = os.path.join(pkg, "config", "ros_gz_bridge.yaml")
-
     robot_name = "fine_robot"
+    sdf_xmacro_path = os.path.join(pkg, "resource", "robot", "model.sdf.xacro")
+    lidar_support_mesh_uri = f"model://{robot_name}/meshes/lidar_support_tri_prism.obj"
+    bridge_config = os.path.join(pkg, "config", "ros_gz_bridge.yaml")
 
     robot_xml = generate_robot_sdf(
         sdf_xmacro_path,
