@@ -4,6 +4,7 @@
 
 #include "dummy_planner.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace finenav::example {
@@ -37,7 +38,7 @@ DummyPlanner::Result DummyPlanner::plan(const Context& ctx,const IMapView& map_v
 
     geometry_msgs::msg::Twist cmd;
     cmd.linear.x  = linear_speed_ * std::max(0.0, 1.0 - std::abs(yaw_error) / 1.5);
-    cmd.angular.z = angular_speed_ * yaw_error;
+    cmd.angular.z = std::clamp(angular_speed_ * yaw_error, -1.0, 1.0);
 
     Trajectory result;
     result.twists.push_back(cmd);
