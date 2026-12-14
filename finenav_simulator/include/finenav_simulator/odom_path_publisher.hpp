@@ -10,10 +10,10 @@
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/transform_broadcaster.h"
 
-namespace finenav_2d
+namespace finenav_2d // TODO: 命名空间问题
 {
 
-class OdomPathPublisher
+class OdomPathPublisher // TODO： 命名是个什么东西？发布历史轨迹
 {
 public:
   OdomPathPublisher(rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster);

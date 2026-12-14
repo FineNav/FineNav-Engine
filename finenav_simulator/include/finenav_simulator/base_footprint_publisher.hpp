@@ -29,7 +29,10 @@ namespace finenav_2d
 /// REP-120 reaches the same conclusion for humanoids, though for a different reason
 /// (their footprint translation moves as the feet swing; our wheels have no suspension,
 /// so the translation is a constant and only the angles need stripping).
-class BaseFootprintPublisher
+// TODO: 注释删掉把
+
+
+class BaseFootprintPublisher // TODO：base_footprint 不是良好定义，ROS正常定义 /map -> /odom -> /base_link -> 车上的组件。 /base_link：机器人的旋转中心在地面上的投影点，检查下在仿真里是否如此
 {
 public:
   BaseFootprintPublisher(rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster);

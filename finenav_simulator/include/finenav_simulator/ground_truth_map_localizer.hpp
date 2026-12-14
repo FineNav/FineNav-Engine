@@ -10,7 +10,7 @@
 namespace finenav_2d
 {
 
-class GroundTruthMapPublisher
+class GroundTruthMapPublisher // TODO: 意义不明，而且没有参数暴露。
 {
 public:
   GroundTruthMapPublisher(

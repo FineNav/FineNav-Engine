@@ -21,7 +21,7 @@ namespace finenav_2d
 ///
 /// Two aliases are configured by four parameters, one (parent, child) pair
 /// each; an empty child frame disables that alias.
-class SensorFrameAliasPublisher
+class SensorFrameAliasPublisher // TODO： 不合ROS TF标准，只有唯一 /imu /lidar frame_id
 {
 public:
   SensorFrameAliasPublisher(

@@ -11,7 +11,7 @@
 #include "finenav_simulator/odom_path_publisher.hpp"
 #include "finenav_simulator/sensor_frame_alias_publisher.hpp"
 
-namespace finenav_2d
+namespace finenav_2d // TODO： 命名空间问题，finenav::simulator
 {
 
 class SimulatorHelper

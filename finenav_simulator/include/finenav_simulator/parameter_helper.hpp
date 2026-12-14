@@ -7,6 +7,8 @@
 namespace finenav_2d
 {
 
+// TODO: 整个文件删掉
+
 /// Declare a parameter, or read it back if some other component already declared it.
 ///
 /// `SimulatorHelper` composes several small publishers onto one shared node, and more
