@@ -57,7 +57,5 @@ hello_finenav:
       odom0_extract_absolute_pose: [true, true, false, false, false, true]   # x, y, yaw
       odom0_smoothing_steps: 1
       odom0_gate_dist: 28.0
-      # Gazebo ground truth does not provide useful pose covariance, and zero
-      # covariance makes the Mahalanobis gate reject valid corrections.
-      odom0_covariance_override: [0.0025, 0.0025, 0.0004, 0.0001, 0.0001, 0.0004]
+      odom0_covariance_override: [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0]  # use msg cov
 

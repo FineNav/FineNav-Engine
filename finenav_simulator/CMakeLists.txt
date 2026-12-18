@@ -13,16 +13,11 @@ include_directories(include)
 
 ament_auto_find_build_dependencies()
 
-ament_auto_add_executable(point_cloud_converter_node
-        src/point_cloud_converter.cpp
-)
-
-ament_auto_add_executable(simulator_helper_node #TODO: executable
-        src/simulator_helper_node.cpp
-        src/odom_path_publisher.cpp
-        src/ground_truth_map_localizer.cpp
-        src/base_footprint_publisher.cpp
-        src/sensor_frame_alias_publisher.cpp
+ament_auto_add_executable(sim_publishers_node #TODO: executable
+        src/sim_publishers_node.cpp
+        src/sim_trajectory_publisher.cpp
+        src/sim_map_to_odom_publisher.cpp
+        src/sim_gazebo_sensor_tf_publisher.cpp
 )
 
 # -- Build-time xacro processing ---------------------------------------------

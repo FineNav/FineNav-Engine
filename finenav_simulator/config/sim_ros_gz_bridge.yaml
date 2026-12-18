@@ -6,7 +6,7 @@
   direction: "GZ_TO_ROS"
 
 # LiDAR point cloud
-- ros_topic_name: "/livox/lidar"  # TODO: 这个话题名字不对。 改成/lidar
+- ros_topic_name: "/lidar"
   gz_topic_name: "/lidar/points"
   ros_type_name: "sensor_msgs/msg/PointCloud2"
   gz_type_name: "gz.msgs.PointCloudPacked"
@@ -19,7 +19,7 @@
   gz_type_name: "gz.msgs.IMU"
   direction: "GZ_TO_ROS"
 
-# Joint states # TODO: 这是个什么？
+# Joint states # 
 - ros_topic_name: "/joint_states"
   gz_topic_name: "/joint_states"
   ros_type_name: "sensor_msgs/msg/JointState"
@@ -40,12 +40,4 @@
   gz_type_name: "gz.msgs.Odometry"
   direction: "GZ_TO_ROS"
 
-# Keyboard input from Gazebo GUI # TODO: 这是个什么？为什么需要按键映射。 hooks/里是什么？
-- ros_topic_name: "/keyboard/keypress"
-  gz_topic_name: "/keyboard/keypress"
-  ros_type_name: "std_msgs/msg/Int32"
-  gz_type_name: "gz.msgs.Int32"
-  direction: "GZ_TO_ROS"
-
-
-  # TODO： 应该有针对于我们的源码的参数.yaml配置
+  # 

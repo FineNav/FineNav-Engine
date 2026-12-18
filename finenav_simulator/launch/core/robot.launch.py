@@ -14,7 +14,6 @@ if scripts_dir not in sys.path:
 from sdf_launch_utils import (
     generate_robot_sdf,
     generate_robot_urdf_from_sdf,
-    load_robot_sdf_config_from_string,
     normalize_robot_urdf_for_rviz,
 )
 
@@ -25,14 +24,13 @@ def _launch_setup(context):
     robot_name = "fine_robot"
     sdf_xmacro_path = os.path.join(pkg, "resource", "robot", "model.sdf.xacro")
     lidar_support_mesh_uri = f"model://{robot_name}/meshes/lidar_support_tri_prism.obj"
-    bridge_config = os.path.join(pkg, "config", "ros_gz_bridge.yaml")
+    bridge_config = os.path.join(pkg, "config", "sim_ros_gz_bridge.yaml")
 
     robot_xml = generate_robot_sdf(
         sdf_xmacro_path,
         mappings={"lidar_support_mesh_uri": lidar_support_mesh_uri},
     )
     robot_urdf_xml = normalize_robot_urdf_for_rviz(generate_robot_urdf_from_sdf(robot_xml))
-    sdf_config = load_robot_sdf_config_from_string(robot_xml)
 
     # The one bridge for the whole simulation: /clock plus the robot sensor and
     # control rules.  All ROS topic names in the config file are absolute, so no
@@ -52,9 +50,9 @@ def _launch_setup(context):
         }],
     )
 
-    simulator_helper = Node(
+    sim_publishers = Node(
         package="finenav_simulator",
-        executable="simulator_helper_node",
+        executable="sim_publishers_node",
         parameters=[{
             "use_sim_time": LaunchConfiguration("use_sim_time"),
             # Ground-truth odometry is the only localization source now, so the
@@ -62,29 +60,19 @@ def _launch_setup(context):
             # are used as-is and only the explicit switches stay here.
             "path_topic": "/path",
             "max_path_points": 2000,
-            "path_odom_frame": "odom",
-            "path_base_frame": "base_link",
-            "enable_base_footprint": True,
-            "base_footprint_frame": "base_footprint",
-            "footprint_ground_offset": 0.0,
             "teleop_output_topic": "/cmd_vel",
             "world_name": "default",
             "enable_path_publisher": True,
             # map->odom identity: with ground-truth localization there is no
             # drift to correct, so map is always odom.
             "enable_identity_map_to_odom": True,
-            # Sensor frames arrive from Gazebo under SDF-scoped names; the
-            # aliases connect them to the plain URDF link names the ROS
-            # ecosystem uses (see SensorFrameAliasPublisher).
-            "imu_alias_child_frame": f"{robot_name}/{sdf_config['imu_parent_link']}/{sdf_config['imu_sensor_name']}",
-            "lidar_alias_child_frame": f"{robot_name}/{sdf_config['lidar_parent_link']}/{sdf_config['lidar_sensor_name']}",
         }],
     )
 
     return [
         robot_ign_bridge,
         robot_state_publisher,
-        simulator_helper,
+        sim_publishers,
     ]
 
 

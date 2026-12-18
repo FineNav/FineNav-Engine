@@ -181,9 +181,6 @@ void BtNavigator::execute()
             }
             result->total_time = rclcpp::Duration(pnode_->now() - episode_start);
             master_->stopAll();
-            if (chassis_cmd_) {
-                chassis_cmd_->stop();
-            }
             action_server_->succeeded_current(result);
             return;
         } else if (status == BT::NodeStatus::FAILURE) {

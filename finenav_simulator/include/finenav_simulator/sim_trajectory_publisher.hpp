@@ -10,13 +10,14 @@
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/transform_broadcaster.h"
 
-namespace finenav_2d // TODO: 命名空间问题
+namespace finenav::simulator
 {
 
-class OdomPathPublisher // TODO： 命名是个什么东西？发布历史轨迹
+class SimTrajectoryPublisher
 {
 public:
-  OdomPathPublisher(rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster);
+  SimTrajectoryPublisher(
+    rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster);
 
 private:
   void OdomCallback(const nav_msgs::msg::Odometry::SharedPtr msg);
@@ -26,13 +27,11 @@ private:
   std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   std::string input_odom_topic_;
   std::string path_topic_;
-  std::string path_odom_frame_;
-  std::string path_base_frame_;
   int max_path_points_;
   bool publish_tf_;
   nav_msgs::msg::Path path_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_subscription_;
-  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_publisher_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr trajectory_publisher_;
 };
 
-}  // namespace finenav_2d
+}  // namespace finenav::simulator

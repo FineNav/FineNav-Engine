@@ -1,31 +1,30 @@
-#include "finenav_simulator/odom_path_publisher.hpp"
+#include "finenav_simulator/sim_trajectory_publisher.hpp"
 
 #include <string>
 
-namespace finenav_2d
+namespace finenav::simulator
 {
 
-OdomPathPublisher::OdomPathPublisher(rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster)
+SimTrajectoryPublisher::SimTrajectoryPublisher(
+  rclcpp::Node * node, std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster)
 : node_(node), tf_broadcaster_(tf_broadcaster)
 {
   input_odom_topic_ = node_->declare_parameter("input_odom_topic", "/odom");
   path_topic_ = node_->declare_parameter("path_topic", "/path");
   max_path_points_ = node_->declare_parameter("max_path_points", 2000);
   publish_tf_ = node_->declare_parameter("publish_tf", true);
-  path_odom_frame_ = node_->declare_parameter("path_odom_frame", "");
-  path_base_frame_ = node_->declare_parameter("path_base_frame", "");
 
   odom_subscription_ = node_->create_subscription<nav_msgs::msg::Odometry>(
     input_odom_topic_, rclcpp::QoS(rclcpp::KeepLast(50)).reliable(),
-    std::bind(&OdomPathPublisher::OdomCallback, this, std::placeholders::_1));
+    std::bind(&SimTrajectoryPublisher::OdomCallback, this, std::placeholders::_1));
 
-  path_publisher_ = node_->create_publisher<nav_msgs::msg::Path>(path_topic_, 10);
+  trajectory_publisher_ = node_->create_publisher<nav_msgs::msg::Path>(path_topic_, 10);
 }
 
-void OdomPathPublisher::OdomCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
+void SimTrajectoryPublisher::OdomCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
 {
-  const std::string odom_frame = path_odom_frame_.empty() ? msg->header.frame_id : path_odom_frame_;
-  const std::string base_frame = path_base_frame_.empty() ? msg->child_frame_id : path_base_frame_;
+  const std::string & odom_frame = msg->header.frame_id;
+  const std::string & base_frame = msg->child_frame_id;
 
   if (odom_frame.empty()) {
     RCLCPP_WARN_THROTTLE(
@@ -66,10 +65,10 @@ void OdomPathPublisher::OdomCallback(const nav_msgs::msg::Odometry::SharedPtr ms
   path_.poses.push_back(pose_stamped);
   this->TrimPath();
 
-  path_publisher_->publish(path_);
+  trajectory_publisher_->publish(path_);
 }
 
-void OdomPathPublisher::TrimPath()
+void SimTrajectoryPublisher::TrimPath()
 {
   if (max_path_points_ <= 0) {
     return;
@@ -83,4 +82,4 @@ void OdomPathPublisher::TrimPath()
   path_.poses.erase(path_.poses.begin(), path_.poses.begin() + static_cast<std::ptrdiff_t>(erase_count));
 }
 
-}  // namespace finenav_2d
+}  // namespace finenav::simulator

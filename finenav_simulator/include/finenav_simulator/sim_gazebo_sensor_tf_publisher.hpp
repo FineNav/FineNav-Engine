@@ -3,27 +3,23 @@
 #include <memory>
 #include <string>
 
-#include "geometry_msgs/msg/transform_stamped.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/static_transform_broadcaster.h"
 
-namespace finenav_2d
+namespace finenav::simulator
 {
-
-class GroundTruthMapPublisher // TODO: 意义不明，而且没有参数暴露。
+class SimGazeboSensorTfPublisher // TODO： 不合ROS TF标准，只有唯一 /imu /lidar frame_id
 {
 public:
-  GroundTruthMapPublisher(
+  SimGazeboSensorTfPublisher(
     rclcpp::Node * node, std::shared_ptr<tf2_ros::StaticTransformBroadcaster> static_tf_broadcaster);
 
 private:
-  void PublishIdentityMapToOdom() const;
+  void PublishStaticTransform(
+    const std::string & parent_frame, const std::string & child_frame);
 
   rclcpp::Node * node_;
   std::shared_ptr<tf2_ros::StaticTransformBroadcaster> static_tf_broadcaster_;
-  bool enable_identity_map_to_odom_{false};
-  std::string map_frame_;
-  std::string odom_frame_;
 };
 
-}  // namespace finenav_2d
+}  // namespace finenav::simulator
