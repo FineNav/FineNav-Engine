@@ -1,4 +1,4 @@
-#  Copyright (c) 2025.
+#  Copyright (c) 2025-2026.
 #  IWIN-FINS Lab, Shanghai Jiao Tong University, Shanghai, China.
 #  All rights reserved.
 
@@ -11,6 +11,7 @@ from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
+# TODO: 这个launch作为主体launch放在外部，其他的放在子文件夹
 def generate_launch_description():
     sim_dir = get_package_share_directory('finenav_simulator')
     launch_dir = os.path.join(sim_dir, 'launch', 'complete')
@@ -60,7 +61,7 @@ def generate_launch_description():
     )
 
     ld = LaunchDescription()
-    ld.add_action(declare_use_sim_time)
+    ld.add_action(declare_use_sim_time) # TODO：参数应该都要在 config 里进行配置
     ld.add_action(declare_world_name)
     ld.add_action(declare_enable_rviz)
     ld.add_action(gazebo_world)
