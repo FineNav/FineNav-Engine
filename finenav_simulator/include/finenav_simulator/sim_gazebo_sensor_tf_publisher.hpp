@@ -8,7 +8,7 @@
 
 namespace finenav::simulator
 {
-class SimGazeboSensorTfPublisher // TODO： 不合ROS TF标准，只有唯一 /imu /lidar frame_id
+class SimGazeboSensorTfPublisher
 {
 public:
   SimGazeboSensorTfPublisher(

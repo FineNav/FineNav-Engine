@@ -11,10 +11,8 @@ from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
-# TODO: 这个launch作为主体launch放在外部，其他的放在子文件夹
 def generate_launch_description():
     sim_dir = get_package_share_directory('finenav_simulator')
-    launch_dir = os.path.join(sim_dir, 'launch', 'complete')
 
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
@@ -49,10 +47,10 @@ def generate_launch_description():
         ],
     )
 
-    # Gazebo world with embedded robot, bridges, and point-cloud pipeline
+    # Gazebo world with embedded robot, bridge, and publisher nodes
     gazebo_world = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(launch_dir, 'gazebo_world.launch.py')
+            os.path.join(sim_dir, 'launch', 'simulation', 'gazebo_world.launch.py')
         ),
         launch_arguments={
             'use_sim_time': LaunchConfiguration('use_sim_time'),

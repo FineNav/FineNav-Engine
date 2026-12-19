@@ -1,0 +1,4 @@
+# finenav_simulator.launch.py
+use_sim_time: true
+world_name: flat_small_scale_maze.world
+enable_rviz: false

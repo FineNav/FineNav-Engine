@@ -7,6 +7,7 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
     pkg = get_package_share_directory('finenav_simulator')
+    components_dir = os.path.join(pkg, 'launch', 'simulation', 'components')
 
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
@@ -30,7 +31,7 @@ def generate_launch_description():
 
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg, "launch", "core", "gazebo.launch.py")
+            os.path.join(components_dir, "gazebo.launch.py")
         ),
         launch_arguments={
             "world_sdf_path": world_sdf_path,
@@ -40,7 +41,7 @@ def generate_launch_description():
 
     include_robot_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg, "launch", "core", "robot.launch.py")
+            os.path.join(components_dir, "robot.launch.py")
         ),
         launch_arguments={
             'use_sim_time': LaunchConfiguration('use_sim_time'),

@@ -10,7 +10,7 @@
 namespace finenav::simulator
 {
 
-class SimMapToOdomPublisher // TODO: 意义不明，而且没有参数暴露。
+class SimMapToOdomPublisher
 {
 public:
   SimMapToOdomPublisher(

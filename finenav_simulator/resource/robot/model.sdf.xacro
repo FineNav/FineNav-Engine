@@ -238,6 +238,49 @@
                     </cylinder>
                 </geometry>
             </collision>
+        </link>
+        <joint name="base_lidar_joint" type="fixed">
+            <parent>base_link</parent>
+            <child>base_lidar</child>
+            <pose>${lidar_mount_x + lidar_mount_slide_along_slope * cos(lidar_mount_pitch)} ${lidar_mount_y} ${lidar_mount_z - lidar_mount_slide_along_slope * sin(lidar_mount_pitch)} 0 ${lidar_mount_pitch} 0</pose>
+        </joint>
+        <link name="imu_frame">
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.000001</ixx>
+                    <iyy>0.000001</iyy>
+                    <izz>0.000001</izz>
+                    <ixy>0</ixy>
+                    <ixz>0</ixz>
+                    <iyz>0</iyz>
+                </inertia>
+            </inertial>
+            <sensor name="imu_sensor" type="imu">
+                <pose relative_to="imu_frame">0 0 0 0 0 0</pose>
+                <always_on>1</always_on>
+                <update_rate>200</update_rate>
+                <visualize>true</visualize>
+                <topic>imu</topic>
+            </sensor>
+        </link>
+        <joint name="base_link_to_imu" type="fixed">
+            <parent>base_link</parent>
+            <child>imu_frame</child>
+            <pose>0 0 0 0 0 0</pose>
+        </joint>
+        <link name="lidar_frame">
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.000001</ixx>
+                    <iyy>0.000001</iyy>
+                    <izz>0.000001</izz>
+                    <ixy>0</ixy>
+                    <ixz>0</ixz>
+                    <iyz>0</iyz>
+                </inertia>
+            </inertial>
             <sensor name="gpu_lidar" type="gpu_lidar">
                 <pose>0 0 0 0 0 0</pose>
                 <topic>lidar</topic>
@@ -270,49 +313,6 @@
                 <always_on>1</always_on>
                 <visualize>true</visualize>
             </sensor>
-        </link>
-        <joint name="base_lidar_joint" type="fixed">
-            <parent>base_link</parent>
-            <child>base_lidar</child>
-            <pose>${lidar_mount_x + lidar_mount_slide_along_slope * cos(lidar_mount_pitch)} ${lidar_mount_y} ${lidar_mount_z - lidar_mount_slide_along_slope * sin(lidar_mount_pitch)} 0 ${lidar_mount_pitch} 0</pose>
-        </joint>
-        <link name="imu">
-            <inertial>
-                <mass>0.001</mass>
-                <inertia>
-                    <ixx>0.000001</ixx>
-                    <iyy>0.000001</iyy>
-                    <izz>0.000001</izz>
-                    <ixy>0</ixy>
-                    <ixz>0</ixz>
-                    <iyz>0</iyz>
-                </inertia>
-            </inertial>
-            <sensor name="imu_sensor" type="imu">
-                <pose relative_to="imu">0 0 0 0 0 0</pose>
-                <always_on>1</always_on>
-                <update_rate>200</update_rate>
-                <visualize>true</visualize>
-                <topic>imu</topic>
-            </sensor>
-        </link>
-        <joint name="base_link_to_imu" type="fixed">
-            <parent>base_link</parent>
-            <child>imu</child>
-            <pose>0 0 0 0 0 0</pose>
-        </joint>
-        <link name="lidar_frame">
-            <inertial>
-                <mass>0.001</mass>
-                <inertia>
-                    <ixx>0.000001</ixx>
-                    <iyy>0.000001</iyy>
-                    <izz>0.000001</izz>
-                    <ixy>0</ixy>
-                    <ixz>0</ixz>
-                    <iyz>0</iyz>
-                </inertia>
-            </inertial>
         </link>
         <joint name="base_lidar_to_lidar_frame" type="fixed">
             <parent>base_lidar</parent>

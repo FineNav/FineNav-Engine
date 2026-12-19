@@ -11,8 +11,8 @@ SimGazeboSensorTfPublisher::SimGazeboSensorTfPublisher(
   rclcpp::Node * node, std::shared_ptr<tf2_ros::StaticTransformBroadcaster> static_tf_broadcaster)
 : node_(node), static_tf_broadcaster_(static_tf_broadcaster)
 {
-  PublishStaticTransform("imu", "fine_robot/imu/imu_sensor");
-  PublishStaticTransform("lidar_frame", "fine_robot/base_lidar/gpu_lidar"); // TODO: xxx, xx_frame 命名统一
+  PublishStaticTransform("imu_frame", "fine_robot/imu_frame/imu_sensor");
+  PublishStaticTransform("lidar_frame", "fine_robot/lidar_frame/gpu_lidar");
 }
 
 void SimGazeboSensorTfPublisher::PublishStaticTransform(
