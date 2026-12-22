@@ -70,5 +70,6 @@ ament_auto_package(
         launch
         resource
         config
+        rviz
         scripts
 )

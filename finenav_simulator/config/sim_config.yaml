@@ -10,5 +10,3 @@ sim_publishers_node:
     path_topic: /path
     max_path_points: 2000
     publish_tf: true
-
-# TODO: finenav_simulator/.gitignore 应该没作用，要删掉
