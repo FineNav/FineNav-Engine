@@ -215,6 +215,10 @@ void FineNavLocalizer::onPose(const PoseMsg& msg) {
         }
 
         initialized_ = true;
+
+        if (params_.force_2d_mode) {
+            force2D();
+        }
     }
 
     state_.header.stamp = stamp;
@@ -386,15 +390,17 @@ void FineNavLocalizer::publishOutput(const rclcpp::Time& now) {
 void FineNavLocalizer::force2D() {
     state_.pose.position.z = 0.0;
 
-    Eigen::Vector3d    pos;
     Eigen::Quaterniond ori;
-    core::fromMsg(state_, pos);
     core::fromMsg(state_, ori);
 
     const Eigen::Vector3d x_axis = ori.matrix().col(0);
     const double yaw = std::atan2(x_axis.y(), x_axis.x());
     Eigen::Quaterniond q_2d(Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()));
     core::toMsg(q_2d, state_);
+
+    state_.twist.linear.z  = 0.0;
+    state_.twist.angular.x = 0.0;
+    state_.twist.angular.y = 0.0;
 }
 
 }  // namespace finenav::localizer
