@@ -1,4 +1,4 @@
 # finenav_simulator.launch.py
 use_sim_time: true
-world_name: map_desert.world
+world_name: map_hill.world
 enable_rviz: true

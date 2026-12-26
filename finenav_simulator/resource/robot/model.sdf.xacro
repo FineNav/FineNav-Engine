@@ -38,8 +38,8 @@
     <xacro:property name="lidar_vertical_samples" value="64"/>
     <xacro:property name="lidar_horizontal_min_angle" value="0.0"/>
     <xacro:property name="lidar_horizontal_max_angle" value="6.2831852"/>
-    <xacro:property name="lidar_vertical_min_angle" value="-0.23"/>
-    <xacro:property name="lidar_vertical_max_angle" value="1.57"/>
+    <xacro:property name="lidar_vertical_min_angle" value="-0.785"/>
+    <xacro:property name="lidar_vertical_max_angle" value="0.785"/>
     <xacro:property name="lidar_min_range" value="0.08"/>
     <xacro:property name="lidar_max_range" value="7.0"/>
     <xacro:property name="wheel_radius" value="0.15"/>

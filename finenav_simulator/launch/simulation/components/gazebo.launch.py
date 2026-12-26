@@ -38,6 +38,7 @@ def generate_launch_description():
                 world_sdf_path,
                 TextSubstitution(text=" --gui-config "),
                 ign_config_path,
+                TextSubstitution(text=" --render-engine-server ogre"),
             ],
         }.items(),
     )
