@@ -1,11 +1,11 @@
 sim_publishers_node:
   ros__parameters:
-    # sim_map_to_odom_publisher.cpp  
+    # SimMapToOdomPublisher (sim_map_to_odom_publisher.cpp)
     enable_identity_map_to_odom: true
     map_frame: map
     odom_frame: odom
 
-    # sim_trajectory_publisher.cpp 
+    # SimTrajectoryPublisher (sim_trajectory_publisher.cpp)
     input_odom_topic: /odom
     path_topic: /path
     max_path_points: 2000

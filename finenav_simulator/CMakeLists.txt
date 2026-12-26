@@ -13,7 +13,7 @@ include_directories(include)
 
 ament_auto_find_build_dependencies()
 
-ament_auto_add_executable(sim_publishers_node #TODO: executable
+ament_auto_add_executable(sim_publishers_node
         src/sim_publishers_node.cpp
         src/sim_trajectory_publisher.cpp
         src/sim_map_to_odom_publisher.cpp

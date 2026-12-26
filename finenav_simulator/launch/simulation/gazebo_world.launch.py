@@ -45,7 +45,6 @@ def generate_launch_description():
         ),
         launch_arguments={
             'use_sim_time': LaunchConfiguration('use_sim_time'),
-            'world_name': LaunchConfiguration('world_name'),
         }.items(),
     )
 

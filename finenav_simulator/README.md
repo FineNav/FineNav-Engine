@@ -182,7 +182,7 @@ world spawn poses against the map geometry.
 | `config/sim_launch.yaml` | Active | Default top-level launch arguments |
 | `config/sim_ros_gz_bridge.yaml` | Active | ROS/Gazebo topic bridge configuration |
 | `resource/ign/gui.config` | Active | Gazebo GUI layout and Ogre1 engine selection |
-| `config/sim_config.yaml` | Not loaded by launch | Reserved parameter file; current publisher parameters are set inline in `robot.launch.py` |
+| `config/sim_config.yaml` | Active | ROS parameters for `sim_publishers_node` |
 
 ## Teleoperation
 

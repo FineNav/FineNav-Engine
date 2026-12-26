@@ -21,10 +21,10 @@ SimPublishers::SimPublishers(std::shared_ptr<rclcpp::Node> node)
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
-  
+
   auto node = std::make_shared<rclcpp::Node>("sim_publishers_node");
   auto sim_publishers = std::make_unique<finenav::simulator::SimPublishers>(node);
-  
+
   rclcpp::spin(node);
   rclcpp::shutdown();
   return 0;

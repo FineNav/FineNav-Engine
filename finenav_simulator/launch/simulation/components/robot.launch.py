@@ -25,6 +25,7 @@ def _launch_setup(context):
     sdf_xmacro_path = os.path.join(pkg, "resource", "robot", "model.sdf.xacro")
     lidar_support_mesh_uri = f"model://{robot_name}/meshes/lidar_support_tri_prism.obj"
     bridge_config = os.path.join(pkg, "config", "sim_ros_gz_bridge.yaml")
+    sim_config_path = os.path.join(pkg, "config", "sim_config.yaml")
 
     robot_xml = generate_robot_sdf(
         sdf_xmacro_path,
@@ -53,20 +54,10 @@ def _launch_setup(context):
     sim_publishers = Node(
         package="finenav_simulator",
         executable="sim_publishers_node",
-        parameters=[{
-            "use_sim_time": LaunchConfiguration("use_sim_time"),
-            # Ground-truth odometry is the only localization source now, so the
-            # topic defaults in the helper components (/odom, publish_tf=true)
-            # are used as-is and only the explicit switches stay here.
-            "path_topic": "/path",
-            "max_path_points": 2000,
-            "teleop_output_topic": "/cmd_vel",
-            "world_name": "default",
-            "enable_path_publisher": True,
-            # map->odom identity: with ground-truth localization there is no
-            # drift to correct, so map is always odom.
-            "enable_identity_map_to_odom": True,
-        }],
+        parameters=[
+            sim_config_path,
+            {"use_sim_time": LaunchConfiguration("use_sim_time")},
+        ],
     )
 
     return [
@@ -83,13 +74,6 @@ def generate_launch_description():
             "use_sim_time",
             default_value="true",
             description="Use simulation (Gazebo) clock if true",
-        )
-    )
-    ld.add_action(
-        DeclareLaunchArgument(
-            "world_name",
-            default_value="flat_small_scale_maze.world",
-            description="World file name under finenav_simulator/resource/worlds",
         )
     )
     ld.add_action(OpaqueFunction(function=_launch_setup))

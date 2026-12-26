@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
 <!--
-    机器人尺寸参数 — 修改机器人大小只需改下面的 xacro:property，
-    后面所有 ${base_length}、${wheel_radius} 等引用会自动跟着变。
+    Robot dimension parameters: update the xacro properties below when changing
+    the robot size. References such as ${base_length} and ${wheel_radius} update
+    automatically.
 
-    注意：惯性参数 (<ixx>/<iyy>/<izz> 等) 是硬编码的，缩放后不完全准确，
-    但对仿真影响很小，一般不需要改。
+    Inertia values such as <ixx>, <iyy>, and <izz> are currently hard-coded and
+    do not scale exactly with the dimensions.
 -->
 <sdf version="1.9" xmlns:xacro="http://www.ros.org/wiki/xacro">
     <!-- Supplied by the caller (CMake at build time, or the launch file) so the
