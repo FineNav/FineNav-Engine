@@ -1,17 +1,22 @@
 <?xml version="1.0"?>
 <package format="3">
     <name>finenav_simulator</name>
-    <version>0.5.1</version>
-    <description>Gazebo Sim resources, ROS bridges, and helper nodes for FineNav-Engine simulation, including robot spawning, point-cloud conversion, teleoperation, and odometry.</description>
+    <version>1.0.0</version>
+    <description>FineNav independent simulation package. Provides Gazebo environment, robot model, and odometry for simulation.</description>
     <maintainer email="021424216@sues.edu.cn">Chenghao Wang</maintainer>
     <license>MPL-2.0</license>
-    <buildtool_depend>ament_cmake</buildtool_depend>
+    <buildtool_depend>ament_cmake_auto</buildtool_depend>
+    <!-- xacro expands resource/robot/model.sdf.xacro: at build time via CMake,
+         and again in the launch files to derive the URDF and sensor config. -->
+    <buildtool_depend>xacro</buildtool_depend>
+    <exec_depend>xacro</exec_depend>
     <exec_depend>ament_index_python</exec_depend>
     <exec_depend>launch_ros</exec_depend>
     <exec_depend>robot_state_publisher</exec_depend>
+    <exec_depend>rviz2</exec_depend>
+    <depend>std_srvs</depend>
     <depend>ros_gz_sim</depend>
     <depend>ros_gz_bridge</depend>
-    <depend>pcl_conversions</depend>
     <depend>tf2_geometry_msgs</depend>
     <depend>nav_msgs</depend>
     <depend>geometry_msgs</depend>

@@ -1,33 +1,33 @@
 <?xml version="1.0"?>
-<sdf version="1.4">
+<sdf version="1.9">
   <world name="default">
     <physics name="1ms" type="ode">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1.0</real_time_factor>
     </physics>
 
-    <plugin filename="libignition-gazebo-physics-system.so"
-      name="ignition::gazebo::systems::Physics">
+    <plugin filename="libgz-sim-physics-system.so"
+      name="gz::sim::systems::Physics">
     </plugin>
 
-    <plugin filename="libignition-gazebo-scene-broadcaster-system.so"
-      name="ignition::gazebo::systems::SceneBroadcaster">
+    <plugin filename="libgz-sim-scene-broadcaster-system.so"
+      name="gz::sim::systems::SceneBroadcaster">
     </plugin>
 
-    <plugin filename="libignition-gazebo-user-commands-system.so"
-      name="ignition::gazebo::systems::UserCommands">
+    <plugin filename="libgz-sim-user-commands-system.so"
+      name="gz::sim::systems::UserCommands">
     </plugin>
 
-    <plugin filename="libignition-gazebo-sensors-system.so"
-      name="ignition::gazebo::systems::Sensors">
+    <plugin filename="libgz-sim-sensors-system.so"
+      name="gz::sim::systems::Sensors">
     </plugin>
 
-    <plugin filename="libignition-gazebo-imu-system.so"
-      name="ignition::gazebo::systems::Imu">
+    <plugin filename="libgz-sim-imu-system.so"
+      name="gz::sim::systems::Imu">
     </plugin>
 
-    <plugin filename="libignition-gazebo-contact-system.so"
-      name="ignition::gazebo::systems::Contact">
+    <plugin filename="libgz-sim-contact-system.so"
+      name="gz::sim::systems::Contact">
     </plugin>
 
     <include>
@@ -36,5 +36,14 @@
     <include>
       <uri>model://map_hill</uri>
     </include>
+
+    <!-- FineNav robot (embedded in world so reset restores its pose) -->
+    <model name="fine_robot">
+      <self_collide>true</self_collide>
+      <pose>-27.571 -26.102 0.0 0.0 0.0 0.345</pose>
+      <include merge="true">
+        <uri>model://fine_robot</uri>
+      </include>
+    </model>
   </world>
 </sdf>

@@ -1,0 +1,53 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+)
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, TextSubstitution
+
+
+def generate_launch_description():
+    pkg = get_package_share_directory("finenav_simulator")
+
+    world_sdf_path = LaunchConfiguration("world_sdf_path")
+    ign_config_path = LaunchConfiguration("ign_config_path")
+
+    declare_world_sdf_path = DeclareLaunchArgument(
+        "world_sdf_path",
+        description="Path to the world SDF file",
+    )
+
+    declare_ign_config_path = DeclareLaunchArgument(
+        "ign_config_path",
+        description="Path to the Ignition Gazebo GUI configuration file",
+    )
+
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py"
+            )
+        ),
+        launch_arguments={
+            "gz_version": "6",
+            "gz_args": [
+                world_sdf_path,
+                TextSubstitution(text=" --gui-config "),
+                ign_config_path,
+                TextSubstitution(text=" --render-engine-server ogre"),
+            ],
+        }.items(),
+    )
+
+    # The sensor/clock bridge lives in robot.launch.py; this file starts the
+    # simulation only.
+    ld = LaunchDescription()
+    ld.add_action(declare_world_sdf_path)
+    ld.add_action(declare_ign_config_path)
+    ld.add_action(gazebo)
+
+    return ld
