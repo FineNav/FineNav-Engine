@@ -3,45 +3,34 @@
 #  All rights reserved.
 
 import os
-import yaml
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-
-
-def _as_launch_string(value):
-    if isinstance(value, bool):
-        return str(value).lower()
-    return str(value)
 
 
 def generate_launch_description():
     sim_dir = get_package_share_directory('finenav_simulator')
-    launch_config_path = os.path.join(sim_dir, 'config', 'sim_launch.yaml')
-    with open(launch_config_path, encoding='utf-8') as config_file:
-        launch_config = yaml.safe_load(config_file) or {}
 
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
-        default_value=_as_launch_string(launch_config.get('use_sim_time', True)),
+        default_value='true',
         description='Use simulation (Gazebo) clock if true'
     )
 
     declare_world_name = DeclareLaunchArgument(
         'world_name',
-        default_value=_as_launch_string(
-            launch_config.get('world_name', 'flat_small_scale_maze.world')
-        ),
+        default_value='flat_small_scale_maze.world',
         description='World file name under finenav_simulator/resource/worlds'
     )
 
     declare_enable_rviz = DeclareLaunchArgument(
         'enable_rviz',
-        default_value=_as_launch_string(launch_config.get('enable_rviz', False)),
+        default_value='true',
         description='Launch RViz2 with a pre-configured layout'
     )
 

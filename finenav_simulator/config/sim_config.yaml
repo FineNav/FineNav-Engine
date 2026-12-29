@@ -1,12 +1,19 @@
 sim_publishers_node:
   ros__parameters:
-    # SimMapToOdomPublisher (sim_map_to_odom_publisher.cpp)
+    # Publish a static identity transform from map_frame to odom_frame.
+    # Disable this if a localization node already publishes this transform.
     enable_identity_map_to_odom: true
+    # Parent frame of the static transform.
     map_frame: map
+    # Child frame of the static transform. Match the odometry header.frame_id.
     odom_frame: odom
 
-    # SimTrajectoryPublisher (sim_trajectory_publisher.cpp)
+    # Input topic for nav_msgs/msg/Odometry messages.
     input_odom_topic: /odom
+    # Output topic for the recorded trajectory (nav_msgs/msg/Path).
     path_topic: /path
+    # Keep the most recent N poses. A nonpositive value allows unbounded growth.
     max_path_points: 2000
+    # Broadcast the odometry pose as a dynamic TF from header.frame_id to
+    # child_frame_id. This setting does not affect the static map-to-odom TF.
     publish_tf: true

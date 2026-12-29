@@ -46,13 +46,12 @@ Start the default simulation:
 ros2 launch finenav_simulator finenav_simulator.launch.py
 ```
 
-The default values are loaded from
-[`config/sim_launch.yaml`](config/sim_launch.yaml):
+[`finenav_simulator.launch.py`](launch/finenav_simulator.launch.py) declares these launch arguments and defaults:
 
 | Argument | Description | Current default |
 | --- | --- | --- |
 | `use_sim_time` | Use Gazebo's simulation clock | `true` |
-| `world_name` | World file under `resource/worlds` | `map_hill.world` |
+| `world_name` | World file under `resource/worlds` | `flat_small_scale_maze.world` |
 | `enable_rviz` | Start RViz2 with `rviz/finenav.rviz` | `true` |
 
 All arguments can be overridden from the command line:
@@ -91,8 +90,8 @@ launch/
         └── robot.launch.py
 ```
 
-- `finenav_simulator.launch.py` reads `config/sim_launch.yaml`, declares the
-  top-level arguments, includes `gazebo_world.launch.py`, and optionally starts
+- `finenav_simulator.launch.py` declares the top-level arguments,
+  includes `gazebo_world.launch.py`, and optionally starts
   RViz2 after three seconds.
 - `gazebo_world.launch.py` resolves the selected world path and starts both the
   Gazebo and robot components.
@@ -179,7 +178,6 @@ world spawn poses against the map geometry.
 
 | File | Status | Purpose |
 | --- | --- | --- |
-| `config/sim_launch.yaml` | Active | Default top-level launch arguments |
 | `config/sim_ros_gz_bridge.yaml` | Active | ROS/Gazebo topic bridge configuration |
 | `resource/ign/gui.config` | Active | Gazebo GUI layout and Ogre1 engine selection |
 | `config/sim_config.yaml` | Active | ROS parameters for `sim_publishers_node` |
@@ -242,7 +240,6 @@ finenav_simulator/
 ├── package.xml
 ├── config/
 │   ├── sim_config.yaml
-│   ├── sim_launch.yaml
 │   └── sim_ros_gz_bridge.yaml
 ├── include/finenav_simulator/
 ├── launch/
