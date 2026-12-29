@@ -1,5 +1,6 @@
 import os
 import sys
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -11,26 +12,17 @@ scripts_dir = os.path.join(pkg_share_dir, "scripts")
 if scripts_dir not in sys.path:
     sys.path.insert(0, scripts_dir)
 
-from sdf_launch_utils import (
-    generate_robot_sdf,
-    generate_robot_urdf_from_sdf,
-)
+from sdf_launch_utils import generate_robot_urdf_from_sdf
 
 
 def _launch_setup(context):
-    pkg = get_package_share_directory("finenav_simulator")
+    model_path = os.path.join(pkg_share_dir, "models", "fine_robot", "model.sdf")
+    bridge_config = os.path.join(pkg_share_dir, "config", "sim_ros_gz_bridge.yaml")
+    sim_config_path = os.path.join(pkg_share_dir, "config", "sim_config.yaml")
 
-    robot_name = "fine_robot"
-    sdf_xmacro_path = os.path.join(pkg, "resource", "robot", "model.sdf.xacro")
-    lidar_support_mesh_uri = f"model://{robot_name}/meshes/lidar_support_tri_prism.obj"
-    bridge_config = os.path.join(pkg, "config", "sim_ros_gz_bridge.yaml")
-    sim_config_path = os.path.join(pkg, "config", "sim_config.yaml")
-
-    robot_xml = generate_robot_sdf(
-        sdf_xmacro_path,
-        mappings={"lidar_support_mesh_uri": lidar_support_mesh_uri},
-    )
-    robot_urdf_xml = generate_robot_urdf_from_sdf(robot_xml)
+    with open(model_path, encoding="utf-8") as model_file:
+        robot_sdf = model_file.read()
+    robot_urdf_xml = generate_robot_urdf_from_sdf(robot_sdf)
 
     # The one bridge for the whole simulation: /clock plus the robot sensor and
     # control rules.  All ROS topic names in the config file are absolute, so no

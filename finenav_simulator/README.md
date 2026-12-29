@@ -18,7 +18,8 @@ The `map -> odom` transform is therefore published as an identity transform.
 - ROS 2 Humble
 - Ignition Gazebo 6 (tested with 6.18)
 - `ros_gz_sim` and `ros_gz_bridge`
-- ROS 2 packages: `robot_state_publisher`, `rviz2`, `xacro`
+- ROS 2 packages: `robot_state_publisher`, `rviz2`
+- Build tool: `xacro`
 - Ignition Rendering Ogre1 plugin (`libignition-rendering6-ogre1`)
 
 The launch configuration uses the Ignition Gazebo 6 interface. It is not
@@ -97,7 +98,7 @@ launch/
   Gazebo and robot components.
 - `components/gazebo.launch.py` starts Ignition Gazebo 6 with the selected
   world, GUI configuration, and server rendering engine.
-- `components/robot.launch.py` expands the robot xacro, starts the ROS/Gazebo
+- `components/robot.launch.py` reads the installed SDF, starts the ROS/Gazebo
   bridge, launches `robot_state_publisher`, and starts `sim_publishers_node`.
 
 ## Runtime Nodes
@@ -132,7 +133,7 @@ The bridge mapping is defined in
 | `/odom` | `nav_msgs/msg/Odometry` | Gazebo to ROS | Bridged from `/ground_truth_odometry` |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | ROS to Gazebo | Differential-drive velocity command |
 | `/path` | `nav_msgs/msg/Path` | ROS | Trajectory generated from `/odom` |
-| `/robot_description` | `std_msgs/msg/String` | ROS | URDF generated from the robot SDF xacro |
+| `/robot_description` | `std_msgs/msg/String` | ROS | URDF converted from the installed SDF |
 | `/tf`, `/tf_static` | `tf2_msgs/msg/TFMessage` | ROS | Dynamic and static transforms |
 
 No occupancy grid or global map topic is currently published.
@@ -161,8 +162,10 @@ from the ground-truth odometry message frame IDs and pose.
 
 The robot source is
 [`resource/robot/model.sdf.xacro`](resource/robot/model.sdf.xacro). CMake
-generates `models/fine_robot/model.sdf` from this template during the build,
-while the launch layer also expands it into URDF for `robot_state_publisher`.
+generates `models/fine_robot/model.sdf` from this template during the build.
+Gazebo loads the installed SDF, and the launch file converts the same SDF to
+URDF for `robot_state_publisher`. Rebuild `finenav_simulator` after editing the
+xacro template, even when using `--symlink-install`.
 
 - `base_link` is located at the ground projection of the wheel rotation center.
 - Four wheels have radius `0.15 m`; the wheel centers are placed at `z=0.15 m`.

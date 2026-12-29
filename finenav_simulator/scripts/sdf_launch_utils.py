@@ -6,8 +6,6 @@ import math
 import os
 import xml.etree.ElementTree as ET
 
-import xacro
-
 from thirdparty.sdformat_tools.sdf_util import parse_model_uri
 
 
@@ -540,12 +538,6 @@ def _validate_urdf_tree(urdf_root, graph):
     if visited != link_name_set:
         missing = sorted(link_name_set - visited)
         raise ValueError(f"Generated URDF contains disconnected links: {missing}")
-
-
-def generate_robot_sdf(xacro_path, mappings=None):
-    """Expand a ``.sdf.xacro`` template into plain SDF XML."""
-    mappings = mappings or {}
-    return xacro.process_file(xacro_path, mappings=mappings).toxml()
 
 
 def generate_robot_urdf_from_sdf(sdf_xml):
