@@ -5,22 +5,26 @@
     <description>FineNav independent simulation package. Provides Gazebo environment, robot model, and odometry for simulation.</description>
     <maintainer email="021424216@sues.edu.cn">Chenghao Wang</maintainer>
     <license>MPL-2.0</license>
+
     <buildtool_depend>ament_cmake_auto</buildtool_depend>
-    <!-- xacro expands resource/robot/model.sdf.xacro: at build time via CMake,
-         and again in the launch files to derive the URDF and sensor config. -->
     <buildtool_depend>xacro</buildtool_depend>
-    <exec_depend>xacro</exec_depend>
+
+    <depend>geometry_msgs</depend>
+    <depend>nav_msgs</depend>
+    <depend>rclcpp</depend>
+    <depend>tf2_ros</depend>
+
     <exec_depend>ament_index_python</exec_depend>
+    <exec_depend>launch</exec_depend>
     <exec_depend>launch_ros</exec_depend>
     <exec_depend>robot_state_publisher</exec_depend>
+    <exec_depend>ros_gz_bridge</exec_depend>
+    <exec_depend>ros_gz_sim</exec_depend>
+    <exec_depend>rosgraph_msgs</exec_depend>
     <exec_depend>rviz2</exec_depend>
-    <depend>std_srvs</depend>
-    <depend>ros_gz_sim</depend>
-    <depend>ros_gz_bridge</depend>
-    <depend>tf2_geometry_msgs</depend>
-    <depend>nav_msgs</depend>
-    <depend>geometry_msgs</depend>
-    <depend>tf2_ros</depend>
+    <exec_depend>sensor_msgs</exec_depend>
+    <exec_depend>xacro</exec_depend>
+
     <export>
         <build_type>ament_cmake</build_type>
     </export>

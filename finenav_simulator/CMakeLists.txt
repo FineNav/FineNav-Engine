@@ -9,9 +9,7 @@ endif ()
 
 find_package(ament_cmake_auto REQUIRED)
 
-include_directories(include)
-
-ament_auto_find_build_dependencies()
+ament_auto_find_build_dependencies(REQUIRED xacro)
 
 ament_auto_add_executable(sim_publishers_node
         src/sim_publishers_node.cpp
@@ -20,44 +18,21 @@ ament_auto_add_executable(sim_publishers_node
         src/sim_gazebo_sensor_tf_publisher.cpp
 )
 
-# -- Build-time xacro processing ---------------------------------------------
-# Process the robot xacro template into a plain SDF model at build time so it
-# can be installed as a standard Gazebo model (discoverable via model:// URI).
-find_package(Python3 REQUIRED)
+# Gazebo resolves model://fine_robot through the installed model directory.
+set(MODEL_DIR "models/fine_robot")
+set(LIDAR_MESH "lidar_support_tri_prism.obj")
 
-set(GENERATED_MODEL_DIR "${CMAKE_BINARY_DIR}/models/fine_robot")
+xacro_add_xacro_file(resource/robot/model.sdf.xacro "${MODEL_DIR}/model.sdf"
+    REMAP "lidar_support_mesh_uri:=model://fine_robot/meshes/${LIDAR_MESH}"
+    OUTPUT MODEL_SDF
+)
+add_custom_target(generate_robot_model ALL DEPENDS "${MODEL_SDF}")
 
-add_custom_command(
-  OUTPUT "${GENERATED_MODEL_DIR}/model.sdf"
-  COMMAND ${CMAKE_COMMAND} -E make_directory "${GENERATED_MODEL_DIR}"
-  COMMAND Python3::Interpreter
-    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build_robot_model.py"
-    "${CMAKE_CURRENT_SOURCE_DIR}/resource/robot/model.sdf.xacro"
-    "${GENERATED_MODEL_DIR}/model.sdf"
-    "model://fine_robot/meshes/lidar_support_tri_prism.obj"
-  DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/resource/robot/model.sdf.xacro"
-    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build_robot_model.py"
-    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/sdf_launch_utils.py"
-  COMMENT "Generating robot model.sdf from xacro template"
+install(FILES "${MODEL_SDF}" "${MODEL_DIR}/model.config"
+    DESTINATION "share/${PROJECT_NAME}/${MODEL_DIR}"
 )
-
-add_custom_target(generate_robot_model ALL
-  DEPENDS "${GENERATED_MODEL_DIR}/model.sdf"
-)
-
-# -- Install the robot as a standard Gazebo model ----------------------------
-install(
-  FILES "${GENERATED_MODEL_DIR}/model.sdf"
-  DESTINATION "share/${PROJECT_NAME}/models/fine_robot"
-)
-install(
-  FILES "models/fine_robot/model.config"
-  DESTINATION "share/${PROJECT_NAME}/models/fine_robot"
-)
-install(
-  FILES "resource/robot/meshes/lidar_support_tri_prism.obj"
-  DESTINATION "share/${PROJECT_NAME}/models/fine_robot/meshes"
+install(FILES "resource/robot/meshes/${LIDAR_MESH}"
+    DESTINATION "share/${PROJECT_NAME}/${MODEL_DIR}/meshes"
 )
 
 ament_environment_hooks(
