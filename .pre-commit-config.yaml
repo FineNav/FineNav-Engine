@@ -1,32 +1,78 @@
-
-exclude: ".pgm$|.svg$|.pcd$"
-
+# 团队通用模板。仓库有例外时，只调整对应检查，避免全局排除资源文件。
+# 自动修正后请审阅差异，重新暂存需要提交的内容。
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # 新增文件超过 500 KiB 时阻止提交，避免地图、点云和日志意外进入 Git 历史。
+      # 确需跟踪的大文件优先使用 Git LFS，或仅在此项豁免已审核的路径。
       - id: check-added-large-files
-      - id: check-ast
+        args: [--maxkb=500]
+
+      # 识别常见私钥标记，降低凭据误提交风险。此项不能识别所有令牌。
+      - id: detect-private-key
+
+      # 防止仅大小写不同的路径在不区分大小写的文件系统上相互覆盖。
       - id: check-case-conflict
+
+      # 普通提交也检查残留冲突标记，覆盖手动合并或复制代码的情况。
       - id: check-merge-conflict
+        args: [--assume-in-merge]
+
+      # 检查失效的符号链接，避免构建或启动时找不到目标文件。
       - id: check-symlinks
+
+      # 可执行文本文件必须声明解释器，避免直接启动脚本时执行失败。
+      - id: check-executables-have-shebangs
+
+      # 检查 XML 语法，尽早发现 package.xml 等文件中的标签错误。
       - id: check-xml
+
+      # 逐份解析 YAML 文档，允许使用 --- 在同一文件中分隔多份配置。
       - id: check-yaml
+        args: [--allow-multiple-documents]
+
+      # 检查标准 JSON。VS Code 配置允许注释和尾逗号，不能按严格 JSON 解析。
+      - id: check-json
+        exclude: '(^|/)\.vscode/[^/]+\.json$|\.jsonc$'
+
+      # 解析 Python 语法树，无需启动 ROS 2 即可发现脚本语法错误。
+      - id: check-ast
+
+      # 拦截遗留的 Python 调试断点，避免程序运行时等待交互输入。
       - id: debug-statements
-      - id: end-of-file-fixer
-      - id: forbid-submodules
-      - id: mixed-line-ending
-      - id: trailing-whitespace
+
+      # 以下四项会改写文本。地图、点云、矢量图、模型和材质文件保持原始字节，仍接受上面的检查。
+      # 复用同一排除规则，兼容大小写扩展名。
+      # 移除 UTF-8 BOM，避免干扰脚本解释器和配置解析器。
       - id: fix-byte-order-marker
+        exclude: &preserve_assets '(?i)\.(pgm|pcd|svg|dae|stl|obj|material)$'
+
+      # 文本统一使用 LF，避免 CRLF 干扰 Linux 脚本执行。
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: *preserve_assets
+
+      # 清理行尾空白，保留 Markdown 用两个空格表示的显式换行。
+      - id: trailing-whitespace
+        args: ["--markdown-linebreak-ext=md,markdown"]
+        exclude: *preserve_assets
+
+      # 非空文本末尾只留一个换行符，避免拼接文件或查看差异时出现歧义。
+      - id: end-of-file-fixer
+        exclude: *preserve_assets
 
   - repo: https://github.com/pycqa/isort
     rev: 8.0.1
     hooks:
+      # 统一 Python 导入顺序，采用与 Black 兼容的换行方式，尊重项目排除规则。
       - id: isort
-        args: ["--profile", "black", "--filter-files"]
+        args: [--profile, black, --filter-files]
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v22.1.0
     hooks:
+      # 仅按仓库的 .clang-format 排版 C/C++，避免将 C++ 规则用于 JSON 或 JavaScript。
+      # 镜像已默认原地修改并读取配置文件，编辑器应使用相同版本。
       - id: clang-format
-        args: ["-i", "-style=file"]
+        types_or: [c, c++]
