@@ -14,7 +14,6 @@ if scripts_dir not in sys.path:
 from sdf_launch_utils import (
     generate_robot_sdf,
     generate_robot_urdf_from_sdf,
-    normalize_robot_urdf_for_rviz,
 )
 
 
@@ -31,7 +30,7 @@ def _launch_setup(context):
         sdf_xmacro_path,
         mappings={"lidar_support_mesh_uri": lidar_support_mesh_uri},
     )
-    robot_urdf_xml = normalize_robot_urdf_for_rviz(generate_robot_urdf_from_sdf(robot_xml))
+    robot_urdf_xml = generate_robot_urdf_from_sdf(robot_xml)
 
     # The one bridge for the whole simulation: /clock plus the robot sensor and
     # control rules.  All ROS topic names in the config file are absolute, so no

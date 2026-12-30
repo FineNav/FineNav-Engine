@@ -243,9 +243,9 @@
         <joint name="base_lidar_joint" type="fixed">
             <parent>base_link</parent>
             <child>base_lidar</child>
-            <pose>${lidar_mount_x + lidar_mount_slide_along_slope * cos(lidar_mount_pitch)} ${lidar_mount_y} ${lidar_mount_z - lidar_mount_slide_along_slope * sin(lidar_mount_pitch)} 0 ${lidar_mount_pitch} 0</pose>
         </joint>
         <link name="imu_frame">
+            <pose relative_to="base_link">0 0 0 0 0 0</pose>
             <inertial>
                 <mass>0.001</mass>
                 <inertia>
@@ -268,9 +268,9 @@
         <joint name="base_link_to_imu" type="fixed">
             <parent>base_link</parent>
             <child>imu_frame</child>
-            <pose>0 0 0 0 0 0</pose>
         </joint>
         <link name="lidar_frame">
+            <pose relative_to="base_lidar">0 0 0 0 0 0</pose>
             <inertial>
                 <mass>0.001</mass>
                 <inertia>
@@ -318,7 +318,6 @@
         <joint name="base_lidar_to_lidar_frame" type="fixed">
             <parent>base_lidar</parent>
             <child>lidar_frame</child>
-            <pose>0 0 0 0 0 0</pose>
         </joint>
 
         <xacro:wheel name="left_front" x="${wheel_front_x}" y="${wheel_left_y}" flip="1"/>
