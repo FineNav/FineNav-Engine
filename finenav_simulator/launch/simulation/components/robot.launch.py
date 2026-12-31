@@ -1,0 +1,71 @@
+import os
+import sys
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+pkg_share_dir = get_package_share_directory("finenav_simulator")
+scripts_dir = os.path.join(pkg_share_dir, "scripts")
+if scripts_dir not in sys.path:
+    sys.path.insert(0, scripts_dir)
+
+from sdf_launch_utils import generate_robot_urdf_from_sdf
+
+
+def _launch_setup(context):
+    model_path = os.path.join(pkg_share_dir, "models", "fine_robot", "model.sdf")
+    bridge_config = os.path.join(pkg_share_dir, "config", "sim_ros_gz_bridge.yaml")
+    sim_config_path = os.path.join(pkg_share_dir, "config", "sim_config.yaml")
+
+    with open(model_path, encoding="utf-8") as model_file:
+        robot_sdf = model_file.read()
+    robot_urdf_xml = generate_robot_urdf_from_sdf(robot_sdf)
+
+    # The one bridge for the whole simulation: /clock plus the robot sensor and
+    # control rules.  All ROS topic names in the config file are absolute, so no
+    # namespace is needed.
+    robot_ign_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        parameters=[{"config_file": bridge_config}],
+    )
+
+    robot_state_publisher = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        parameters=[{
+            "use_sim_time": LaunchConfiguration("use_sim_time"),
+            "robot_description": robot_urdf_xml,
+        }],
+    )
+
+    sim_publishers = Node(
+        package="finenav_simulator",
+        executable="sim_publishers_node",
+        parameters=[
+            sim_config_path,
+            {"use_sim_time": LaunchConfiguration("use_sim_time")},
+        ],
+    )
+
+    return [
+        robot_ign_bridge,
+        robot_state_publisher,
+        sim_publishers,
+    ]
+
+
+def generate_launch_description():
+    ld = LaunchDescription()
+    ld.add_action(
+        DeclareLaunchArgument(
+            "use_sim_time",
+            default_value="true",
+            description="Use simulation (Gazebo) clock if true",
+        )
+    )
+    ld.add_action(OpaqueFunction(function=_launch_setup))
+    return ld

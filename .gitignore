@@ -15,3 +15,7 @@ log/
 scripts/__pycache__/
 
 .site-docs-detailed/
+
+# Python
+__pycache__/
+*.pyc

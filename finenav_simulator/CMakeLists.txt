@@ -7,69 +7,44 @@ if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release")
 endif ()
 
-find_package(ament_cmake REQUIRED)
-find_package(ros_gz_sim REQUIRED)
-find_package(ros_gz_bridge REQUIRED)
-find_package(pcl_conversions REQUIRED)
-find_package(tf2_geometry_msgs REQUIRED)
-find_package(nav_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
-find_package(tf2_ros REQUIRED)
+find_package(ament_cmake_auto REQUIRED)
 
-add_executable(point_cloud_converter_node
-        src/point_cloud_converter.cpp
-)
-target_include_directories(point_cloud_converter_node PUBLIC
-        "${CMAKE_CURRENT_SOURCE_DIR}/include"
-)
-ament_target_dependencies(point_cloud_converter_node SYSTEM
-        ros_gz_sim
-        ros_gz_bridge
-        pcl_conversions
-        tf2_geometry_msgs
-        nav_msgs
-        geometry_msgs
-        tf2_ros
+ament_auto_find_build_dependencies(REQUIRED xacro)
+
+ament_auto_add_executable(sim_publishers_node
+        src/sim_publishers_node.cpp
+        src/sim_trajectory_publisher.cpp
+        src/sim_map_to_odom_publisher.cpp
+        src/sim_gazebo_sensor_tf_publisher.cpp
 )
 
-add_executable(simulator_helper_node #TODO: executable
-        src/simulator_helper_node.cpp
-        src/keyboard_teleop.cpp
-        src/odom_path_publisher.cpp
-        src/ground_truth_map_localizer.cpp
+# Gazebo resolves model://fine_robot through the installed model directory.
+set(MODEL_DIR "models/fine_robot")
+set(LIDAR_MESH "lidar_support_tri_prism.obj")
+
+xacro_add_xacro_file(resource/robot/model.sdf.xacro "${MODEL_DIR}/model.sdf"
+    REMAP "lidar_support_mesh_uri:=model://fine_robot/meshes/${LIDAR_MESH}"
+    OUTPUT MODEL_SDF
 )
-target_include_directories(simulator_helper_node PUBLIC
-        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+add_custom_target(generate_robot_model ALL DEPENDS "${MODEL_SDF}")
+
+install(FILES "${MODEL_SDF}" "${MODEL_DIR}/model.config"
+    DESTINATION "share/${PROJECT_NAME}/${MODEL_DIR}"
 )
-ament_target_dependencies(simulator_helper_node SYSTEM
-        ros_gz_sim
-        ros_gz_bridge
-        pcl_conversions
-        tf2_geometry_msgs
-        nav_msgs
-        geometry_msgs
-        tf2_ros
+install(FILES "resource/robot/meshes/${LIDAR_MESH}"
+    DESTINATION "share/${PROJECT_NAME}/${MODEL_DIR}/meshes"
 )
 
-install(TARGETS
-        point_cloud_converter_node
-        simulator_helper_node
-        DESTINATION lib/${PROJECT_NAME}
-)
-install(DIRECTORY launch
-        DESTINATION share/${PROJECT_NAME}
-)
-install(DIRECTORY resource
-        DESTINATION share/${PROJECT_NAME}
-)
-install(DIRECTORY config
-        DESTINATION share/${PROJECT_NAME}
-)
-install(DIRECTORY scripts
-        DESTINATION share/${PROJECT_NAME}
+ament_environment_hooks(
+  "${CMAKE_CURRENT_SOURCE_DIR}/hooks/${PROJECT_NAME}.dsv.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/hooks/${PROJECT_NAME}.sh.in"
 )
 
-ament_export_include_directories(include/${PROJECT_NAME})
-ament_export_dependencies(ros_gz_sim ros_gz_bridge pcl_conversions tf2_geometry_msgs nav_msgs geometry_msgs tf2_ros)
-
-ament_package()
+ament_auto_package(
+  INSTALL_TO_SHARE
+        launch
+        resource
+        config
+        rviz
+        scripts
+)
