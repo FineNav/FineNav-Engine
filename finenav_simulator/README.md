@@ -104,90 +104,33 @@ observed rates still depend on rendering and machine performance.
 > Each world embeds a `fine_robot` instance. When adding or modifying a terrain
 > world, verify that the robot spawn pose matches the local surface.
 
-## Launch Architecture
+## Runtime Structure
 
-```text
-launch/
-├── finenav_simulator.launch.py
-└── simulation/
-    ├── gazebo_world.launch.py
-    └── components/
-        ├── gazebo.launch.py
-        └── robot.launch.py
-```
+`finenav_simulator.launch.py` starts `gazebo_world.launch.py` and optionally
+RViz2 after three seconds. `gazebo_world.launch.py` starts Ignition Gazebo with
+the selected world and `robot.launch.py`, which launches `parameter_bridge`,
+`robot_state_publisher`, and `sim_publishers_node`.
 
-- `finenav_simulator.launch.py` declares the top-level arguments,
-  includes `gazebo_world.launch.py`, and optionally starts
-  RViz2 after three seconds.
-- `gazebo_world.launch.py` resolves the selected world path and starts both the
-  Gazebo and robot components.
-- `components/gazebo.launch.py` starts Ignition Gazebo 6 with the selected
-  world, GUI configuration, and server rendering engine.
-- `components/robot.launch.py` reads the installed SDF, starts the ROS/Gazebo
-  bridge, launches `robot_state_publisher`, and starts `sim_publishers_node`.
-
-## Runtime Nodes
-
-| Node | Purpose |
-| --- | --- |
-| `ign gazebo` | Runs physics, scene broadcasting, sensors, and the embedded robot |
-| `parameter_bridge` | Bridges clock, commands, odometry, and sensor messages |
-| `robot_state_publisher` | Publishes `robot_description` and the robot's internal TF transforms |
-| `sim_publishers_node` | Publishes ground-truth TF aliases, `odom -> base_link`, and `/path` |
-| `rviz2` | Optional visualization using `rviz/finenav.rviz` |
-
-`sim_publishers_node` contains three components:
-
-- `SimMapToOdomPublisher`: publishes the static identity `map -> odom` TF.
-- `SimTrajectoryPublisher`: subscribes to `/odom`, publishes `odom -> base_link`,
-  and records the robot trajectory on `/path`.
-- `SimGazeboSensorTfPublisher`: publishes static TF aliases from the logical ROS
-  frames to Gazebo's scoped sensor frame names.
-
-All simulation topics are absolute and are not namespaced. Run one simulation
-per ROS 2 domain.
+`sim_publishers_node` publishes the static identity `map -> odom`, the dynamic
+`odom -> base_link` and `/path`, and static aliases for Gazebo's scoped sensor
+frames. All topics are absolute and are not namespaced; run one simulation per
+ROS 2 domain.
 
 ## Topics
 
-The bridge mapping is defined in
-[`config/sim_ros_gz_bridge.yaml`](config/sim_ros_gz_bridge.yaml).
-
-| ROS topic | Type | Direction | Source / purpose |
-| --- | --- | --- | --- |
-| `/clock` | `rosgraph_msgs/msg/Clock` | Gazebo to ROS | Simulation time |
-| `/lidar` | `sensor_msgs/msg/PointCloud2` | Gazebo to ROS | Bridged from `/lidar/points` |
-| `/imu` | `sensor_msgs/msg/Imu` | Gazebo to ROS | IMU sensor |
-| `/joint_states` | `sensor_msgs/msg/JointState` | Gazebo to ROS | Wheel joint states |
-| `/odom` | `nav_msgs/msg/Odometry` | Gazebo to ROS | Bridged from `/ground_truth_odometry` |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | ROS to Gazebo | Differential-drive velocity command |
-| `/path` | `nav_msgs/msg/Path` | ROS | Trajectory generated from `/odom` |
-| `/robot_description` | `std_msgs/msg/String` | ROS | URDF converted from the installed SDF |
-| `/tf`, `/tf_static` | `tf2_msgs/msg/TFMessage` | ROS | Dynamic and static transforms |
-
-> [!NOTE]
-> No occupancy grid or global map topic is currently published.
+The main bridged topics are `/clock`, `/lidar` (`PointCloud2`), `/imu`,
+`/joint_states`, `/odom` (`Odometry`), `/cmd_vel` (`Twist`, ROS to Gazebo), and
+`/path` (`Path`, derived from `/odom`). The full mapping is in
+[`config/sim_ros_gz_bridge.yaml`](config/sim_ros_gz_bridge.yaml). No occupancy
+grid or global map topic is published.
 
 ## TF Tree
 
-```text
-map
-└── odom
-    └── base_link
-        ├── base_lidar
-        │   └── lidar_frame
-        │       └── fine_robot/lidar_frame/gpu_lidar
-        ├── imu_frame
-        │   └── fine_robot/imu_frame/imu_sensor
-        ├── left_front_link
-        ├── left_rear_link
-        ├── right_front_link
-        └── right_rear_link
-```
-
-While `enable_identity_map_to_odom` is enabled, `map -> odom` is a static
-identity transform. If it is disabled, this package publishes no `map -> odom`
-transform; another localization component must provide it. `odom -> base_link`
-is generated from the ground-truth odometry message frame IDs and pose.
+- `map -> odom`: static identity while `enable_identity_map_to_odom` is enabled;
+  otherwise another localization component must provide it.
+- `odom -> base_link`: generated from the ground-truth `/odom` pose.
+- `base_link`: `robot_state_publisher` connects the robot links, while static
+  aliases connect the logical sensor frames to Gazebo's scoped sensor frames.
 
 ## Robot Model and Sensors
 
