@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+    <name>finenav_memory</name>
+    <version>0.5.1</version>
+    <description>Persistent semantic location memory and pluggable labeling/retrieval interfaces for FineNav-Engine exploration and planning.</description>
+
+    <maintainer email="wangjinghui@sjtu.edu.cn">Jinghui Wang</maintainer>
+    <license>MPL 2.0</license>
+
+    <buildtool_depend>ament_cmake</buildtool_depend>
+
+    <depend>finenav_common</depend>
+    <build_depend>nlohmann-json-dev</build_depend>
+    <exec_depend>nlohmann-json-dev</exec_depend>
+
+    <test_depend>ament_cmake_gtest</test_depend>
+
+    <export>
+        <build_type>ament_cmake</build_type>
+    </export>
+</package>
